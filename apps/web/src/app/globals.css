@@ -1,0 +1,59 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+  --color-popover: hsl(var(--popover));
+  --color-popover-foreground: hsl(var(--popover-foreground));
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+  --color-destructive: hsl(var(--destructive));
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+  --color-chart-2: hsl(var(--chart-2));
+}
+
+:root {
+  --background: 42 39% 95%;
+  --foreground: 150 18% 10%;
+  --card: 44 60% 98%;
+  --card-foreground: 150 18% 10%;
+  --popover: 44 60% 98%;
+  --popover-foreground: 150 18% 10%;
+  --primary: 155 56% 27%;
+  --primary-foreground: 42 39% 96%;
+  --secondary: 42 28% 88%;
+  --secondary-foreground: 150 18% 10%;
+  --muted: 42 24% 88%;
+  --muted-foreground: 150 8% 43%;
+  --accent: 36 62% 55%;
+  --accent-foreground: 150 18% 10%;
+  --destructive: 0 54% 40%;
+  --border: 150 14% 82%;
+  --input: 150 14% 82%;
+  --ring: 155 56% 27%;
+  --chart-2: 36 62% 55%;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  min-height: 100vh;
+  margin: 0;
+  background:
+    radial-gradient(circle at top left, rgb(213 147 69 / 0.2), transparent 32rem),
+    linear-gradient(135deg, hsl(var(--background)) 0%, #e2eadf 100%);
+  color: hsl(var(--foreground));
+  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}

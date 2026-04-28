@@ -1,0 +1,20 @@
+{
+  "name": "@education/worker",
+  "private": true,
+  "version": "0.1.0",
+  "type": "commonjs",
+  "scripts": {
+    "build": "tsc --project tsconfig.json",
+    "start": "node dist/apps/worker/src/main.js",
+    "typecheck": "tsc --project tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@education/domain": "workspace:*",
+    "@education/ingestion": "workspace:*",
+    "bullmq": "^5.76.2",
+    "ioredis": "^5.10.1"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.3"
+  }
+}

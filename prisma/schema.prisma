@@ -1,0 +1,129 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum InstitutionType {
+  university
+  college
+}
+
+enum StudyForm {
+  full_time
+  part_time
+  distance
+}
+
+enum FundingType {
+  budget
+  contract
+}
+
+enum EducationLevel {
+  bachelor
+  specialist
+  master
+  secondary
+}
+
+enum SourceStatus {
+  pending
+  success
+  failed
+}
+
+model Institution {
+  id          String          @id
+  name        String
+  shortName   String
+  type        InstitutionType
+  district    String
+  address     String
+  latitude    Float
+  longitude   Float
+  inn         String?
+  ogrn        String?
+  website     String
+  rankingRank Int
+  rankingSourceName String
+  rankingSourceUrl String
+  rankingYear Int
+  campuses    Campus[]
+  sources     DataSource[]
+  programs    Program[]
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+}
+
+model Campus {
+  id            String      @id
+  institutionId String
+  name          String
+  district      String
+  address       String
+  latitude      Float
+  longitude     Float
+  institution   Institution @relation(fields: [institutionId], references: [id])
+}
+
+model DataSource {
+  id            String       @id
+  institutionId String
+  type          String
+  url           String
+  status        SourceStatus
+  collectedAt   DateTime?
+  errorMessage  String?
+  institution   Institution @relation(fields: [institutionId], references: [id])
+}
+
+model Program {
+  id             String       @id
+  institutionId  String
+  code           String
+  name           String
+  directionGroup String
+  level          EducationLevel
+  studyForm      StudyForm
+  campusIds      String[]
+  institution    Institution @relation(fields: [institutionId], references: [id])
+  offers         Offer[]
+  vacancies      Vacancy[]
+}
+
+model Offer {
+  id           String      @id
+  programId    String
+  year         Int
+  fundingType  FundingType
+  places       Int
+  pricePerYear Int?
+  program      Program     @relation(fields: [programId], references: [id])
+}
+
+model Vacancy {
+  id         String  @id
+  programId  String
+  year       Int
+  course     Int
+  freePlaces Int
+  program    Program @relation(fields: [programId], references: [id])
+}
+
+model DistrictAggregate {
+  id                  String   @id @default(cuid())
+  district            String
+  institutionsCount   Int
+  campusesCount       Int
+  totalPlaces         Int
+  averagePrice        Int?
+  demandScore         Float?
+  nicheGapScore       Float
+  lowCompetitionScore Float
+  formatGapScore      Float
+  opportunityScore    Float?
+  calculatedAt        DateTime @default(now())
+}
