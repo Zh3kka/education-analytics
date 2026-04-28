@@ -1,93 +1,315 @@
-# education-analytics
+# Education Analytics Platform
 
+Платформа для магистерского диплома: анализ районов Москвы для открытия нового корпуса университета или колледжа.
 
+Система собирает и нормализует данные об образовательных организациях, программах, местах, стоимости, формах обучения и корпусах, а затем строит количественный рейтинг районов. Рекомендации основаны на числах, а не на субъективных оценках.
 
-## Getting started
+## Что входит в проект
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+- `apps/web` — Next.js интерфейс платформы.
+- `apps/api` — NestJS API.
+- `apps/worker` — worker для очереди сбора данных.
+- `packages/domain` — типы, формулы и аналитика.
+- `packages/ingestion` — seed-данные, парсеры и сбор данных.
+- `prisma` — схема базы PostgreSQL/PostGIS.
+- `docker-compose.yml` — локальная инфраструктура.
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+В локальном Docker-окружении поднимаются:
 
-## Add your files
+- Web-приложение.
+- API.
+- Worker.
+- PostgreSQL + PostGIS.
+- Redis.
+- pgAdmin.
+- Prisma migration/db push service.
 
-* [Create](https://docs.gitlab.com/user/project/repository/web_editor/#create-a-file) or [upload](https://docs.gitlab.com/user/project/repository/web_editor/#upload-a-file) files
-* [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+## Требования
 
+Для обычного запуска нужен только Docker:
+
+- Docker Desktop.
+- Git.
+
+Для разработки без Docker дополнительно нужны:
+
+- Node.js 22.
+- pnpm 10.
+
+## Быстрый запуск через Docker
+
+1. Склонируйте репозиторий:
+
+```bash
+git clone https://gitlab.com/Zh3kka/education-analytics.git
+cd education-analytics
 ```
-cd existing_repo
-git remote add origin https://gitlab.com/Zh3kka/education-analytics.git
-git branch -M main
-git push -uf origin main
+
+2. Создайте локальный `.env`:
+
+```bash
+cp .env.example .env
 ```
 
-## Integrate with your tools
+3. Запустите весь проект:
 
-* [Set up project integrations](https://gitlab.com/Zh3kka/education-analytics/-/settings/integrations)
+```bash
+docker compose up --build
+```
 
-## Collaborate with your team
+Первый запуск может занять несколько минут: Docker скачает образы, соберет `web`, `api`, `worker`, поднимет PostgreSQL/PostGIS, Redis и выполнит `prisma db push`.
 
-* [Invite team members and collaborators](https://docs.gitlab.com/user/project/members/)
-* [Create a new merge request](https://docs.gitlab.com/user/project/merge_requests/creating_merge_requests/)
-* [Automatically close issues from merge requests](https://docs.gitlab.com/user/project/issues/managing_issues/#closing-issues-automatically)
-* [Enable merge request approvals](https://docs.gitlab.com/user/project/merge_requests/approvals/)
-* [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+## Адреса после запуска
 
-## Test and Deploy
+- Web: `http://localhost:3000`
+- API: `http://localhost:4000`
+- Swagger API docs: `http://localhost:4000/docs`
+- pgAdmin: `http://localhost:5050`
+- PostgreSQL: `localhost:5432`
+- Redis: `localhost:6379`
 
-Use the built-in continuous integration in GitLab.
+## Доступы по умолчанию
 
-* [Get started with GitLab CI/CD](https://docs.gitlab.com/ci/quick_start/)
-* [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/user/application_security/sast/)
-* [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/topics/autodevops/requirements/)
-* [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/user/clusters/agent/)
-* [Set up protected environments](https://docs.gitlab.com/ci/environments/protected_environments/)
+pgAdmin:
 
-***
+```text
+email: admin@example.com
+password: admin
+```
 
-# Editing this README
+PostgreSQL:
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+```text
+host: postgres
+port: 5432
+database: education_analytics
+user: education
+password: education
+```
 
-## Suggestions for a good README
+Если подключаетесь к PostgreSQL с хост-машины, используйте:
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+```text
+host: localhost
+port: 5432
+database: education_analytics
+user: education
+password: education
+```
 
-## Name
-Choose a self-explaining name for your project.
+## Как проверить, что все работает
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+1. Откройте `http://localhost:3000`.
+2. Нажмите кнопку `Собрать и пересчитать`.
+3. Проверьте таблицу районов, график и список источников.
+4. Откройте Swagger: `http://localhost:4000/docs`.
+5. Проверьте API endpoint:
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+```bash
+curl http://localhost:4000/analysis/districts
+```
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+6. Проверьте постановку задачи в очередь:
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+```bash
+curl -X POST http://localhost:4000/collection/enqueue \
+  -H "Content-Type: application/json" \
+  -d '{"recalculate":true}'
+```
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+## Остановка проекта
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+Остановить контейнеры:
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+```bash
+docker compose down
+```
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+Остановить и удалить локальные volumes с базой и pgAdmin:
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+```bash
+docker compose down -v
+```
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+Используйте `-v` только если хотите полностью очистить локальные данные.
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+## Повторный запуск после изменений
 
-## License
-For open source projects, say how it is licensed.
+Если изменился код:
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+```bash
+docker compose up --build
+```
+
+Если менялась только схема Prisma:
+
+```bash
+docker compose up --build migrate api worker web
+```
+
+## Разработка без Docker
+
+1. Установите зависимости:
+
+```bash
+pnpm install
+```
+
+2. Сгенерируйте Prisma Client:
+
+```bash
+pnpm db:generate
+```
+
+3. Проверьте типы:
+
+```bash
+pnpm typecheck
+```
+
+4. Соберите проект:
+
+```bash
+pnpm build
+```
+
+Для полноценного запуска без Docker нужно отдельно поднять PostgreSQL/PostGIS и Redis, затем указать `DATABASE_URL`, `REDIS_HOST` и `REDIS_PORT` в окружении.
+
+## Полезные команды
+
+Проверка TypeScript во всех workspace:
+
+```bash
+pnpm typecheck
+```
+
+Сборка всех приложений:
+
+```bash
+pnpm build
+```
+
+Генерация Prisma Client:
+
+```bash
+pnpm db:generate
+```
+
+Синхронизация схемы с локальной базой:
+
+```bash
+pnpm db:push
+```
+
+Миграции для разработки:
+
+```bash
+pnpm db:migrate
+```
+
+Валидация Docker Compose:
+
+```bash
+docker compose config
+```
+
+## Данные в MVP
+
+Seed-выборка содержит:
+
+- примерно 50 топ вузов Москвы;
+- примерно 50 топ колледжей Москвы;
+- корпуса образовательных организаций;
+- рейтинг-источники для вузов и колледжей;
+- программы, направления, формы обучения, места, цены, вакансии и сигналы спроса.
+
+Важно: seed-данные предназначены для дипломного MVP и демонстрации архитектуры. Для финальной исследовательской версии нужно заменить/дополнить seed автоматическим сбором из официальных источников и рейтингов.
+
+## Логика анализа
+
+Рейтинг района считается по формуле:
+
+```text
+opportunity_score =
+  demand_score * 0.4 +
+  niche_gap_score * 0.3 +
+  low_competition_score * 0.2 +
+  format_gap_score * 0.1
+```
+
+Метрики:
+
+- `demand_score` — количественный сигнал спроса.
+- `niche_gap_score` — свободные ниши по направлениям.
+- `low_competition_score` — низкая концентрация мест в районе.
+- `format_gap_score` — дефицит форм обучения.
+- `campusesCount` — количество корпусов в районе.
+
+Веса можно менять в интерфейсе.
+
+## Частые проблемы
+
+### `no matching manifest for linux/arm64/v8`
+
+На Apple Silicon образ PostGIS может не иметь arm64 manifest. В `docker-compose.yml` для `postgres` уже указано:
+
+```yaml
+platform: linux/amd64
+```
+
+Если Docker все равно ругается, обновите Docker Desktop и повторите:
+
+```bash
+docker compose pull
+docker compose up --build
+```
+
+### API или worker не стартуют после изменений
+
+Пересоберите контейнеры:
+
+```bash
+docker compose down
+docker compose up --build
+```
+
+### Нужно очистить базу и начать заново
+
+```bash
+docker compose down -v
+docker compose up --build
+```
+
+### Порт уже занят
+
+Проверьте, что не запущены другие сервисы на портах:
+
+- `3000`
+- `4000`
+- `5050`
+- `5432`
+- `6379`
+
+Можно остановить текущий compose:
+
+```bash
+docker compose down
+```
+
+## Стек
+
+- Next.js
+- React
+- TypeScript
+- Tailwind CSS
+- shadcn-style UI primitives
+- TanStack Table
+- Recharts
+- React Hook Form
+- Zod
+- NestJS
+- Prisma
+- PostgreSQL + PostGIS
+- Redis
+- BullMQ
+- Docker Compose
