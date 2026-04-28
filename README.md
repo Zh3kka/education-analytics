@@ -41,7 +41,7 @@
 1. Склонируйте репозиторий:
 
 ```bash
-git clone https://gitlab.com/Zh3kka/education-analytics.git
+git clone https://github.com/Zh3kka/education-analytics.git
 cd education-analytics
 ```
 
